@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title> Cat shooter🐱</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #ffd6ec, #dcd6ff);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #4a2940;
+    }
+
+    #game {
+        position: relative;
+        width: min(95vw, 500px);
+        height: min(90vh, 700px);
+        overflow: hidden;
+        border-radius: 30px;
+        background:
+            linear-gradient(
+                #8edfff 0%,
+                #c8eaff 55%,
+                #e7c8ff 100%
+            );
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        touch-action: none;
+    }
+
+    /* Stars / clouds */
+
+    .cloud {
+        position: absolute;
+        font-size: 45px;
+        opacity: 0.7;
+        pointer-events: none;
+    }
+
+    .cloud1 {
+        top: 70px;
+        left: 30px;
+    }
+
+    .cloud2 {
+        top: 160px;
+        right: 25px;
+    }
+
+    /* Score */
+
+    #score {
+        position: absolute;
+        top: 18px;
+        left: 20px;
+        z-index: 100;
+        font-size: 20px;
+        font-weight: bold;
+        background: rgba(255,255,255,0.7);
+        padding: 8px 15px;
+        border-radius: 15px;
+    }
+
+    /* Instructions */
+
+    #instructions {
+        position: absolute;
+        top: 18px;
+        right: 15px;
+        z-index: 100;
+        background: rgba(255,255,255,0.7);
+        padding: 8px 12px;
+        border-radius: 15px;
+        font-size: 12px;
+    }
+
+    /* Cat */
+
+    #cat {
+        position: absolute;
+        bottom: 25px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 65px;
+        z-index: 20;
+        user-select: none;
+        pointer-events: none;
+        filter: drop-shadow(0 5px 3px rgba(0,0,0,0.15));
+    }
+
+    /* Rainbow projectile */
+
+    .rainbow {
+        position: absolute;
+        width: 14px;
+        height: 45px;
+        border-radius: 20px;
+
+        background: linear-gradient(
+            to bottom,
+            red,
+            orange,
+            yellow,
+            lime,
+            cyan,
+            blue,
+            violet
+        );
+
+        box-shadow:
+            0 0 8px white,
+            0 0 15px #ffb3e6;
+
+        z-index: 10;
+    }
+
+    /* Rocks */
+
+    .rock {
+        position: absolute;
+        font-size: 42px;
+        z-index: 5;
+        user-select: none;
+        pointer-events: none;
+    }
+
+    /* Start screen */
+
+    #startScreen {
+        position: absolute;
+        inset: 0;
+        z-index: 200;
+        background: rgba(255,255,255,0.85);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 30px;
+    }
+
+    #startScreen h1 {
+        font-size: 42px;
+        margin: 0 0 10px;
+    }
+
+    #startScreen p {
+        font-size: 17px;
+        line-height: 1.5;
+        max-width: 330px;
+    }
+
+    #startButton {
+        border: none;
+        background: #ff9dcc;
+        color: white;
+        font-size: 20px;
+        font-weight: bold;
+        padding: 16px 40px;
+        border-radius: 20px;
+        margin-top: 15px;
+        box-shadow: 0 8px 20px rgba(255,100,170,0.3);
+    }
+
+    #startButton:active {
+        transform: scale(0.95);
+    }
+
+    /* Game over */
+
+    #gameOver {
+        position: absolute;
+        inset: 0;
+        z-index: 300;
+        background: rgba(255,255,255,0.9);
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+
+    #gameOver h2 {
+        font-size: 40px;
+        margin: 0 0 10px;
+    }
+
+    #finalScore {
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    #restartButton {
+        border: none;
+        background: #b99cff;
+        color: white;
+        font-size: 18px;
+        font-weight: bold;
+        padding: 15px 35px;
+        border-radius: 18px;
+    }
+
+</style>
+
+</head>
+
+<body>
+
+<div id="game">
+
+```
+<!-- Background decorations -->
+
+<div class="cloud cloud1">☁️</div>
+<div class="cloud cloud2">☁️</div>
+
+<!-- Score -->
+
+<div id="score">
+    🌈 Score: <span id="scoreNumber">0</span>
+</div>
+
+<div id="instructions">
+    👆 Move + Tap to shoot
+</div>
+
+<!-- Cat -->
+
+<div id="cat">🐱</div>
+
+
+<!-- Start screen -->
+
+<div id="startScreen">
+
+    <h1>🐱 Cat Shooter 🎯</h1>
+
+    <p>
+        DESTROY THEM ALLLL
+        <br><br>
+        good luck mimi-chan
+    </p>
+
+    <button id="startButton">
+        PLAY 💗
+    </button>
+
+</div>
+
+
+<!-- Game over -->
+
+<div id="gameOver">
+
+    <h2>Oops! 💥</h2>
+
+    <div id="finalScore">
+        Score: 0
+    </div>
+
+    <button id="restartButton">
+        PLAY AGAIN 
+    </button>
+
+</div>
+```
+
+</div>
+
+<script>
+
+const game = document.getElementById("game");
+const cat = document.getElementById("cat");
+
+const scoreNumber =
+    document.getElementById("scoreNumber");
+
+const startScreen =
+    document.getElementById("startScreen");
+
+const startButton =
+    document.getElementById("startButton");
+
+const gameOver =
+    document.getElementById("gameOver");
+
+const finalScore =
+    document.getElementById("finalScore");
+
+const restartButton =
+    document.getElementById("restartButton");
+
+
+let running = false;
+
+let score = 0;
+
+let catX = 0;
+
+let animationFrame;
+
+let rockTimer;
+
+
+/* =========================
+   START GAME
+========================= */
+
+function startGame() {
+
+    running = true;
+
+    score = 0;
+
+    scoreNumber.textContent = "0";
+
+    startScreen.style.display = "none";
+
+    gameOver.style.display = "none";
+
+    catX = game.clientWidth / 2;
+
+    moveCat();
+
+    clearObjects();
+
+    rockTimer =
+        setInterval(createRock, 1000);
+
+    animationFrame =
+        requestAnimationFrame(gameLoop);
+}
+
+
+/* =========================
+   STOP GAME
+========================= */
+
+function stopGame() {
+
+    running = false;
+
+    clearInterval(rockTimer);
+
+    cancelAnimationFrame(animationFrame);
+
+}
+
+
+/* =========================
+   CLEAR OBJECTS
+========================= */
+
+function clearObjects() {
+
+    document
+        .querySelectorAll(".rock, .rainbow")
+        .forEach(object => {
+            object.remove();
+        });
+
+}
+
+
+/* =========================
+   MOVE CAT
+========================= */
+
+function moveCat() {
+
+    const catWidth =
+        cat.offsetWidth;
+
+    const half =
+        catWidth / 2;
+
+    catX =
+        Math.max(
+            half,
+            Math.min(
+                game.clientWidth - half,
+                catX
+            )
+        );
+
+    cat.style.left =
+        catX + "px";
+
+}
+
+
+/* =========================
+   TOUCH / MOUSE CONTROL
+========================= */
+
+game.addEventListener(
+    "pointermove",
+    function(event) {
+
+        if (!running) return;
+
+        const rect =
+            game.getBoundingClientRect();
+
+        catX =
+            event.clientX - rect.left;
+
+        moveCat();
+
+    }
+);
+
+
+/* =========================
+   SHOOT
+========================= */
+
+game.addEventListener(
+    "pointerdown",
+    function(event) {
+
+        if (!running) return;
+
+        /*
+            Don't shoot if the start screen
+            or game-over screen is visible.
+        */
+
+        shootRainbow();
+
+    }
+);
+
+
+function shootRainbow() {
+
+    const rainbow =
+        document.createElement("div");
+
+    rainbow.className =
+        "rainbow";
+
+    rainbow.style.left =
+        (catX - 7) + "px";
+
+    rainbow.style.bottom =
+        "90px";
+
+    game.appendChild(rainbow);
+
+}
+
+
+/* =========================
+   CREATE ROCK
+========================= */
+
+function createRock() {
+
+    if (!running) return;
+
+    const rock =
+        document.createElement("div");
+
+    rock.className =
+        "rock";
+
+    rock.textContent =
+        "🪨";
+
+    const maxX =
+        game.clientWidth - 45;
+
+    rock.style.left =
+        Math.random() * maxX + "px";
+
+    rock.style.top =
+        "-55px";
+
+    game.appendChild(rock);
+
+}
+
+
+/* =========================
+   COLLISION
+========================= */
+
+function collision(a, b) {
+
+    const A =
+        a.getBoundingClientRect();
+
+    const B =
+        b.getBoundingClientRect();
+
+    return (
+        A.left < B.right &&
+        A.right > B.left &&
+        A.top < B.bottom &&
+        A.bottom > B.top
+    );
+
+}
+
+
+/* =========================
+   GAME LOOP
+========================= */
+
+function gameLoop() {
+
+    if (!running) return;
+
+
+    /* Move rainbow shots */
+
+    document
+        .querySelectorAll(".rainbow")
+        .forEach(rainbow => {
+
+            let bottom =
+                parseFloat(
+                    rainbow.style.bottom
+                );
+
+            bottom += 10;
+
+            rainbow.style.bottom =
+                bottom + "px";
+
+
+            if (
+                bottom >
+                game.clientHeight
+            ) {
+
+                rainbow.remove();
+
+            }
+
+        });
+
+
+    /* Move rocks */
+
+    document
+        .querySelectorAll(".rock")
+        .forEach(rock => {
+
+            let top =
+                parseFloat(
+                    rock.style.top
+                );
+
+
+            /*
+                Rocks become faster
+                as your score increases.
+            */
+
+            const speed =
+                2.5 + score * 0.08;
+
+            top += speed;
+
+            rock.style.top =
+                top + "px";
+
+
+            /* Rock reached bottom */
+
+            if (
+                top >
+                game.clientHeight
+            ) {
+
+                endGame();
+
+            }
+
+        });
+
+
+    /* Check rainbow → rock collisions */
+
+    const rainbows =
+        document.querySelectorAll(
+            ".rainbow"
+        );
+
+    const rocks =
+        document.querySelectorAll(
+            ".rock"
+        );
+
+
+    rainbows.forEach(rainbow => {
+
+        rocks.forEach(rock => {
+
+            if (
+                collision(
+                    rainbow,
+                    rock
+                )
+            ) {
+
+                rainbow.remove();
+
+                rock.remove();
+
+                score++;
+
+                scoreNumber.textContent =
+                    score;
+
+            }
+
+        });
+
+    });
+
+
+    animationFrame =
+        requestAnimationFrame(gameLoop);
+
+}
+
+
+/* =========================
+   GAME OVER
+========================= */
+
+function endGame() {
+
+    if (!running) return;
+
+    stopGame();
+
+    clearObjects();
+
+    finalScore.textContent =
+        "Score: " + score;
+
+    gameOver.style.display =
+        "flex";
+
+}
+
+
+/* =========================
+   BUTTONS
+========================= */
+
+startButton.addEventListener(
+    "click",
+    startGame
+);
+
+restartButton.addEventListener(
+    "click",
+    startGame
+);
+
+
+/* =========================
+   RESIZE
+========================= */
+
+window.addEventListener(
+    "resize",
+    function() {
+
+        if (running) {
+            moveCat();
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
